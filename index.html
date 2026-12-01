@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f3ec" />
+    <meta
+      name="description"
+      content="把本地影片拆成分镜，核对切点，导出镜头表、剪辑时间线和联系表。视频在浏览器中处理。"
+    />
+    <title>FrameQuarry · 镜头图谱</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="mast">
+      <div class="bar">
+        <a href="#top" class="wordmark"><span class="mark" aria-hidden="true">◧</span>FrameQuarry</a>
+        <nav aria-label="工具导航">
+          <button id="helpOpen" class="text-btn">使用说明</button
+          ><a href="https://github.com/TTKK-TK/FrameQuarry" rel="noopener">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main id="top">
+      <section class="intro">
+        <div>
+          <h1>镜头图谱<span class="dot">.</span></h1>
+          <p>把影片展开成分镜，逐镜核对，再带回剪辑台。</p>
+        </div>
+        <div class="import-area">
+          <button id="openFile" class="accent"><span aria-hidden="true">＋</span> 打开本地视频</button
+          ><span>也可以将文件拖到页面 · 本机处理</span>
+        </div>
+        <input type="file" accept="video/*,.mkv,.mov,.webm,.mp4,.m4v" id="fileInput" hidden />
+      </section>
+      <section class="workspace" aria-label="视频与检测设置">
+        <article class="viewer">
+          <div class="viewer-head">
+            <b id="sourceTitle">Four Horizons</b><span id="sourceMeta">原创演示影片</span>
+          </div>
+          <div class="screen">
+            <video
+              id="player"
+              controls
+              playsinline
+              preload="metadata"
+              poster="./assets/poster.jpg"
+              aria-label="影片预览"
+            ></video>
+          </div>
+          <div class="viewer-foot">
+            <span class="lamp" aria-hidden="true"></span
+            ><span id="loadState" role="status">正在载入样片</span><span id="clock">00:00.000</span>
+          </div>
+        </article>
+        <aside class="settings">
+          <div class="section-line">
+            <h2>切镜检测</h2>
+            <button class="text-btn" id="loadDemo">载入样片 ↺</button>
+          </div>
+          <div class="setting-block">
+            <label for="sensitivity"
+              >检测灵敏度 <output id="sensitivityValue" for="sensitivity">50</output></label
+            ><input id="sensitivity" type="range" min="0" max="100" step="1" value="50" />
+            <div class="scale"><span>更少切点</span><span>更多切点</span></div>
+          </div>
+          <div class="pair">
+            <label for="minShot">最短镜头</label
+            ><select id="minShot">
+              <option value="0.3">0.3 秒</option>
+              <option value="0.6" selected>0.6 秒</option>
+              <option value="1">1 秒</option>
+              <option value="2">2 秒</option>
+            </select>
+          </div>
+          <button id="redetect" class="solid" disabled>应用检测设置</button>
+          <div class="inline-metrics">
+            <div><b id="shotCount">—</b><span>镜头</span></div>
+            <div><b id="totalTime">—</b><span>片长 / 秒</span></div>
+            <div><b id="sampleTime">—</b><span>采样间隔 / 秒</span></div>
+          </div>
+        </aside>
+      </section>
+      <section class="timeline panel" aria-label="画面变化时间线">
+        <div class="section-line">
+          <h2>画面变化</h2>
+          <span class="small" id="waveCaption">点击波形定位画面</span>
+        </div>
+        <div class="signal-box">
+          <canvas id="signal" aria-hidden="true"></canvas
+          ><input
+            type="range"
+            id="scrub"
+            aria-label="定位视频时间"
+            min="0"
+            max="1"
+            step="0.001"
+            value="0"
+            disabled
+          />
+        </div>
+        <div id="ruler" aria-hidden="true"><span>00:00</span><span>—</span></div>
+      </section>
+      <section class="board" aria-labelledby="boardHeading">
+        <div class="board-bar">
+          <div>
+            <h2 id="boardHeading">分镜表</h2>
+            <span class="small" id="boardMessage">选择镜头可以回看或改名。</span>
+          </div>
+          <div class="actions">
+            <button id="split" disabled>＋ 在播放处切分</button
+            ><button id="merge" disabled>合并到上一镜</button><button id="undo" disabled>撤销</button
+            ><button id="redo" disabled>重做</button
+            ><button id="importReview" disabled>恢复审片记录</button
+            ><button id="exportOpen" class="solid" disabled>导出 ↓</button>
+          </div>
+        </div>
+        <input type="file" accept="application/json,.json" id="reviewInput" hidden />
+        <div id="cards" class="cards"></div>
+      </section>
+      <footer>
+        <span>FrameQuarry · 镜头图谱</span
+        ><a href="https://github.com/TTKK-TK/FrameQuarry/issues">反馈问题 ↗</a>
+      </footer>
+    </main>
+    <dialog id="help">
+      <form method="dialog">
+        <header>
+          <h2>怎么使用</h2>
+          <button aria-label="关闭使用说明">×</button>
+        </header>
+        <p>
+          打开浏览器支持的视频，或从原创样片开始。检测器比较相邻画面的颜色与空间分布，寻找突然的切换。波形越高，变化越大。
+        </p>
+        <p>
+          点击分镜缩略图可以跳转。镜头漏了，就在播放位置切分；切多了，选中后合并到上一镜。点击镜头名称可以改名。
+        </p>
+        <p>切点精度受采样间隔影响，快速运动、渐变和短闪仍需人工核对。导出前，可在播放器中逐个检查。</p>
+        <button class="solid">返回工作台</button>
+      </form>
+    </dialog>
+    <dialog id="exportDialog">
+      <form id="exportForm">
+        <header>
+          <h2>导出分镜</h2>
+          <button type="button" id="exportClose" aria-label="关闭导出">×</button>
+        </header>
+        <label for="exportType">文件格式</label
+        ><select id="exportType">
+          <option value="csv">CSV · 镜头表</option>
+          <option value="png">PNG · 分镜联系表</option>
+          <option value="otio">OpenTimelineIO · 剪辑时间线</option>
+          <option value="edl">CMX 3600 EDL · 剪辑清单</option>
+          <option value="srt">SRT · 字幕时间码</option>
+          <option value="review">JSON · 可恢复的审片记录</option>
+        </select>
+        <div id="fpsField" hidden>
+          <label for="exportFps">时间线帧率</label
+          ><select id="exportFps">
+            <option>24</option>
+            <option>25</option>
+            <option>30</option>
+            <option>50</option>
+            <option>60</option>
+          </select>
+        </div>
+        <div id="pageField" hidden>
+          <label for="exportPage">联系表页码</label
+          ><select id="exportPage"></select>
+        </div>
+        <p id="exportNote"></p>
+        <button type="submit" class="solid" id="download">下载文件 ↓</button>
+      </form>
+    </dialog>
+    <div class="drop-layer" hidden>松开鼠标，分析视频</div>
+    <noscript>请启用 JavaScript，或使用仓库里的命令行工具分析视频。</noscript>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
