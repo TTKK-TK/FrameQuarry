@@ -60,7 +60,8 @@ function shotAt(time) {
     right = shots.length - 1;
   while (left < right) {
     const middle = Math.ceil((left + right) / 2);
-    if (shots[middle].start <= time) left = middle;
+    // Native video seeks round to microseconds (e.g. 6.6000000000000005 -> 6.6).
+    if (shots[middle].start <= time + 1e-6) left = middle;
     else right = middle - 1;
   }
   return left;
