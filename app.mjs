@@ -1,6 +1,7 @@
 import { detectCuts } from './lib/analysis.mjs';
 import { analyzeVideo } from './lib/video.mjs';
 import { Review } from './lib/review.mjs';
+import { enableOffline } from './lib/offline.mjs';
 import { formatTime, toCSV, toSRT, toEDL, toOTIO } from './lib/exports.mjs';
 import { countSheetPages, makeContactSheet } from './lib/contact-sheet.mjs';
 
@@ -405,3 +406,4 @@ el('exportForm').onsubmit = async (e) => {
 
 renderBoard();
 loadDemo();
+enableOffline(el('offlineSave')).catch(() => {});

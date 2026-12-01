@@ -1,0 +1,27 @@
+name: Check FrameQuarry
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the video decoder
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+      - run: node --test
+      - run: node tools/offline-manifest.mjs --check
+      - name: Analyze and score the included film
+        run: |
+          node tools/analyze.mjs assets/demo.webm --sample-rate 10 > "$RUNNER_TEMP/predictions.json"
+          node tools/benchmark.mjs assets/demo.json "$RUNNER_TEMP/predictions.json"
