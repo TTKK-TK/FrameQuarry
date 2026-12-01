@@ -1,5 +1,6 @@
 * text=auto eol=lf
 *.webm binary
+*.wav binary
 *.jpg binary
 *.png binary
 *.fqs binary

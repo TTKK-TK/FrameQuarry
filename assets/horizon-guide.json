@@ -1,0 +1,108 @@
+{
+  "title": "Slate Steps",
+  "pairedFilm": "Four Horizons",
+  "fps": 24,
+  "duration": 13,
+  "sampleRate": 12000,
+  "accentFrames": [
+    74,
+    154,
+    231
+  ],
+  "otherHitFrames": [
+    12,
+    28,
+    47,
+    61,
+    91,
+    108,
+    125,
+    140,
+    170,
+    188,
+    204,
+    216,
+    247,
+    265,
+    283,
+    301
+  ],
+  "score": [
+    {
+      "frame": 12,
+      "instrument": "rim"
+    },
+    {
+      "frame": 28,
+      "instrument": "wood"
+    },
+    {
+      "frame": 47,
+      "instrument": "sand"
+    },
+    {
+      "frame": 61,
+      "instrument": "rim"
+    },
+    {
+      "frame": 74,
+      "instrument": "accent"
+    },
+    {
+      "frame": 91,
+      "instrument": "wood"
+    },
+    {
+      "frame": 108,
+      "instrument": "rim"
+    },
+    {
+      "frame": 125,
+      "instrument": "sand"
+    },
+    {
+      "frame": 140,
+      "instrument": "wood"
+    },
+    {
+      "frame": 154,
+      "instrument": "accent"
+    },
+    {
+      "frame": 170,
+      "instrument": "rim"
+    },
+    {
+      "frame": 188,
+      "instrument": "wood"
+    },
+    {
+      "frame": 204,
+      "instrument": "sand"
+    },
+    {
+      "frame": 216,
+      "instrument": "rim"
+    },
+    {
+      "frame": 231,
+      "instrument": "accent"
+    },
+    {
+      "frame": 247,
+      "instrument": "wood"
+    },
+    {
+      "frame": 265,
+      "instrument": "rim"
+    },
+    {
+      "frame": 283,
+      "instrument": "sand"
+    },
+    {
+      "frame": 301,
+      "instrument": "wood"
+    }
+  ]
+}
