@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>转场实验室 · FrameQuarry</title>
+    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="nav">
+        <a href="../">FrameQuarry</a>
+        <nav>
+          <a href="../">分镜工作台</a><a href="https://github.com/TTKK-TK/FrameQuarry">GitHub ↗</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <h1>转场实验室</h1>
+          <p>同一部短片里，画面会突然切走，也会用一秒半慢慢叠到下一幕。试着把两者分开。</p>
+        </div>
+        <div class="actions">
+          <button id="open">打开本地视频</button
+          ><input id="file" type="file" accept="video/*" hidden /><button id="demo">恢复示例</button>
+        </div>
+      </section>
+      <div class="work">
+        <section class="screen">
+          <div class="head">
+            <h2 id="title">信号月台 · Signal Platform</h2>
+            <span id="duration"></span>
+          </div>
+          <video
+            id="video"
+            controls
+            playsinline
+            preload="metadata"
+            poster="../assets/signal-platform.jpg"
+          ></video>
+          <div class="events">
+            <div class="head">
+              <h2>画面变化</h2>
+              <small>点击时间线可定位</small>
+            </div>
+            <canvas tabindex="0" id="timeline" aria-label="画面变化时间线，左右键移动一帧"></canvas>
+            <p>深蓝竖线为硬切点，橙色区域为渐变候选。</p>
+          </div>
+        </section>
+        <aside>
+          <h2>检测设置</h2>
+          <label
+            >抽样频率<select id="rate">
+              <option value="4">4 Hz</option>
+              <option value="6">6 Hz</option>
+              <option value="8">8 Hz</option>
+              <option value="12" selected>12 Hz</option>
+              <option value="24">24 Hz</option>
+            </select></label
+          ><label
+            >硬切阈值 <output id="sValue">0.16</output
+            ><input id="sensitivity" type="range" min=".04" max=".45" step=".01" value=".16" /></label
+          ><label
+            >最短镜头 / 秒<input id="minimum" type="number" min="0" max="10" step=".05" value=".35"
+          /></label>
+          <h3>核对已知切点</h3>
+          <div class="scores">
+            <div><b id="hit">—</b>检出</div>
+            <div><b id="extra">—</b>多报</div>
+            <div><b id="miss">—</b>漏掉</div>
+          </div>
+          <p id="scoreNote"></p>
+          <button id="save" disabled>导出本次结果 JSON ↓</button>
+        </aside>
+      </div>
+      <p role="status" id="status">正在载入解码特征…</p>
+      <section class="lists">
+        <div>
+          <h2>硬切点</h2>
+          <div id="cuts"></div>
+        </div>
+        <div>
+          <h2>渐变候选</h2>
+          <div id="soft"></div>
+        </div>
+      </section>
+      <section class="truth">
+        <h2>样片里实际发生了什么</h2>
+        <p id="annotations"></p>
+        <a href="../assets/signal-platform.webm" download>下载 28 秒原创样片 ↓</a> ·
+        <a href="../assets/signal-platform.json" download>下载逐帧标注 ↓</a>
+      </section>
+      <footer>
+        <span>FrameQuarry</span
+        ><a href="https://github.com/TTKK-TK/FrameQuarry/blob/main/docs/TRANSITIONS.md"
+          >算法、测量和适用范围 ↗</a
+        >
+      </footer>
+    </main>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

@@ -3,7 +3,7 @@ importScripts('./offline-manifest.js');
 const base = self.registration.scope;
 const prefix = 'framequarry/' + new URL(base).pathname + '/';
 const cacheName = prefix + self.OFFLINE_MANIFEST.version;
-const demoURL = new URL('assets/demo.webm', base).href;
+const videos = new Set(self.OFFLINE_MANIFEST.files.filter(name => name.endsWith('.webm')).map(name=>new URL(name,base).href));
 const items = new Set(self.OFFLINE_MANIFEST.files.map((name) => new URL(name, base).href));
 
 self.addEventListener('install', (event) => {
@@ -61,7 +61,7 @@ self.addEventListener('fetch', (event) => {
       const stored = await cache.match(file);
       if (!stored) return fetch(request);
       const range = request.headers.get('Range');
-      return range && file === demoURL ? rangeResponse(stored, range) : stored;
+      return range && videos.has(file) ? rangeResponse(stored, range) : stored;
     })()
   );
 });

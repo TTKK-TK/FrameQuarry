@@ -4,6 +4,8 @@
 
 **[打开工作台 · Live demo](https://ttkk-tk.github.io/FrameQuarry/)**　·　[命令行用法](docs/CLI.md)　·　[复测样片](docs/BENCHMARK.md)
 
+**[转场实验室](https://ttkk-tk.github.io/FrameQuarry/transitions/)** 里还有一部 28 秒的原创短片《信号月台》。它有 6 个硬切、一次叠化、一次经黑场过渡，还有故意放进去的一帧闪白。可以改检测阈值，看多报和漏检如何变化，也可以打开自己的影片。[逐帧标注与测量结果](docs/TRANSITIONS.md)
+
 ![FrameQuarry 实际运行画面：播放器、画面变化波形和四张分镜](docs/workbench.jpg)
 
 ### 试一次

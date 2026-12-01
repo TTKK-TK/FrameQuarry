@@ -294,6 +294,13 @@ async function checkOffline(page) {
       return { status: response.status, length: data.length, header: Array.from(data.subarray(0, 4)) };
     });
     assert.deepEqual(range, { status: 206, length: 16, header: [0x1a, 0x45, 0xdf, 0xa3] });
+    await page.getByRole('link',{name:'转场实验室 ↗'}).click();
+    await page.waitForFunction(()=>document.querySelector('#hit')?.textContent==='4');
+    const secondRange=await page.evaluate(async()=>{
+      const response=await fetch('../assets/signal-platform.webm',{headers:{Range:'bytes=16-31'}});
+      return [response.status,(await response.arrayBuffer()).byteLength];
+    });
+    assert.deepEqual(secondRange,[206,16]);
     console.log('PASS offline reload, four decoded shots and a WebM byte-range response');
   } finally {
     await context.setOffline(false);
@@ -319,6 +326,31 @@ try {
   const saved = await checkExports(page); console.log('PASS six downloads and review restoration');
   await checkSourceSwitching(page, saved); console.log('PASS unsupported file, repeated replacement and source validation');
   await checkMobile(browser, url); console.log('PASS phone layouts and keyboard controls');
+  const lab=await browser.newPage({viewport:{width:1280,height:860},acceptDownloads:true});
+  lab.on('pageerror',error=>errors.push(error.message));
+  await lab.goto(new URL('transitions/',url.endsWith('/')?url:url+'/').href);
+  await lab.waitForFunction(()=>document.getElementById('hit').textContent==='4');
+  assert.equal(await lab.locator('#miss').innerText(),'2');
+  assert.equal(await lab.locator('#soft button').count(),2);
+  await lab.locator('#sensitivity').fill('0.08');
+  assert.equal(await lab.locator('#extra').innerText(),'3');
+  await lab.locator('#soft button').last().click();
+  await lab.waitForFunction(()=>Math.abs(document.getElementById('video').currentTime-18)<.1);
+  const download=lab.waitForEvent('download');await lab.locator('#save').click();
+  const report=JSON.parse(await readFile(await (await download).path(),'utf8'));
+  assert.equal(report.evaluation.truePositives,6);
+  await lab.locator('#file').setInputFiles({name:'four-horizons.webm',mimeType:'video/webm',buffer:fixture});
+  await lab.waitForFunction(()=>document.getElementById('status').textContent.includes('four-horizons.webm · 已分析'),null,{timeout:120000});
+  assert.equal(await lab.locator('#hit').innerText(),'—');
+  await lab.locator('#file').setInputFiles({name:'invalid.webm',mimeType:'video/webm',buffer:Buffer.from('invalid')});
+  await lab.waitForFunction(()=>document.getElementById('status').textContent.includes('视频读取失败'));
+  assert.equal(await lab.locator('#title').innerText(),'four-horizons.webm');
+  await lab.locator('#demo').click();
+  await lab.waitForFunction(()=>document.getElementById('hit').textContent==='6');
+  await lab.setViewportSize({width:320,height:700});
+  assert.ok(await lab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await lab.close();
+  console.log('PASS gradual transitions, parameter sweep, private video import and reference report');
   await checkOffline(page);
   assert.deepEqual(errors, []);
 } finally {
