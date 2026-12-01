@@ -1,0 +1,34 @@
+{
+  "title": "Four Horizons",
+  "duration": 13.0,
+  "cuts": [
+    3.0,
+    6.5,
+    9.5
+  ],
+  "fps": 24,
+  "width": 960,
+  "height": 540,
+  "shots": [
+    {
+      "title": "Alpine ember",
+      "start": 0.0,
+      "end": 3.0
+    },
+    {
+      "title": "Singing dunes",
+      "start": 3.0,
+      "end": 6.5
+    },
+    {
+      "title": "Tidal glass",
+      "start": 6.5,
+      "end": 9.5
+    },
+    {
+      "title": "Moonlit basin",
+      "start": 9.5,
+      "end": 13.0
+    }
+  ]
+}
