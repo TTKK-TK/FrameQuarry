@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f5f3ec" />
+    <title>剪点对拍 · FrameQuarry</title>
+    <link rel="icon" href="../assets/mark.svg" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href="../"><img src="../assets/mark.svg" alt="" />FrameQuarry</a
+        ><a href="../">回到镜头图谱 ↗</a>
+      </nav>
+    </header>
+    <main>
+      <h1>剪点对拍<span>.</span></h1>
+      <p class="intro">把画面剪点挪到附近的敲击声。先在同一条时间轴上试听，再决定要不要改剪辑表。</p>
+      <div class="sources">
+        <section>
+          <h2>声音轨道</h2>
+          <b id="audioName">正在读取样曲</b>
+          <p id="audioMeta"></p>
+          <button id="loadWav">打开本地 WAV</button
+          ><input id="wavFile" type="file" accept=".wav,.wave,audio/wav" hidden />
+        </section>
+        <section>
+          <h2>原剪点清单</h2>
+          <b id="reportName">正在读取样片</b>
+          <p id="reportMeta"></p>
+          <button id="loadCuts">打开剪点 JSON</button
+          ><input id="cutFile" type="file" accept=".json,application/json" hidden />
+        </section>
+      </div>
+      <div class="desk">
+        <section class="monitor">
+          <div class="cap">
+            <h2>声画时间轴</h2>
+            <strong id="clock">0.000 s</strong>
+          </div>
+          <div id="rulerWrap">
+            <canvas id="ruler" aria-label="音频波形、检测起音、原剪点及预览剪点"></canvas
+            ><span id="playhead" aria-hidden="true"></span>
+          </div>
+          <div class="legend">
+            <span><i class="beat"></i>声音起点</span><span><i class="old"></i>原剪点</span
+            ><span><i class="new"></i>拟定剪点</span>
+          </div>
+          <label class="scrub"
+            >定位 <input id="scrub" type="range" min="0" max="13" step="0.001" value="0" /></label
+          ><audio id="audio" controls preload="metadata"></audio>
+        </section>
+        <section class="screen" id="screen">
+          <h2>样片画面</h2>
+          <video id="film" muted playsinline preload="metadata" poster="../assets/poster.jpg"></video>
+          <p>《Four Horizons》 · 画面跟随音轨播放</p>
+        </section>
+      </div>
+      <section class="panel">
+        <h2>配对设置</h2>
+        <form id="settings">
+          <label
+            >最多移动
+            <input id="tolerance" type="number" min="0" max="5000" step="any" value="160" /> 毫秒</label
+          ><label
+            >最短镜头
+            <input id="minimum" type="number" min="1" max="86400000" step="any" value="300" />
+            毫秒</label
+          >
+          <label
+            >帧率
+            <input id="fps" type="number" min="1" max="240" step="any" placeholder="可留空" /> fps</label
+          ><label><input id="snap" type="checkbox" /> 对齐视频帧</label>
+          <button id="preview" class="dark">预览配对</button>
+        </form>
+        <p class="note">每个声音起点最多用一次。零点和片尾固定；保不住镜头长度的移动会标在结果里。</p>
+      </section>
+      <p id="status" aria-live="polite" role="status"></p>
+      <section class="panel">
+        <div class="cap">
+          <h2>剪点清单</h2>
+          <strong id="matchCount"></strong>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>切点</th>
+                <th>原位置 / s</th>
+                <th>起音 / s</th>
+                <th>拟定 / s</th>
+                <th>移动 / ms</th>
+                <th>结果</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <button id="apply" class="dark" disabled>应用这组剪点</button
+          ><button id="reset" disabled>恢复原剪点</button
+          ><label
+            >格式
+            <select id="format">
+              <option value="json">剪点 JSON</option>
+              <option value="review">工作台复核 JSON</option>
+              <option value="csv">镜头 CSV</option>
+              <option value="edl">CMX 3600 EDL</option>
+              <option value="otio">OpenTimelineIO</option>
+            </select></label
+          ><button id="save" disabled>下载已应用清单</button>
+        </div>
+        <p class="note">播放器展示原片。应用后的剪辑表可以带回工作台，或在剪辑软件里继续修改。</p>
+      </section>
+      <footer>
+        <button id="demo">恢复声画样例</button><button id="offline" hidden>保存工作台供离线使用</button
+        ><a href="../assets/horizon-guide.wav" download>下载原创打击乐 WAV ↓</a>
+      </footer>
+    </main>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

@@ -4,6 +4,8 @@
 
 **[打开工作台 · Live demo](https://ttkk-tk.github.io/FrameQuarry/)**　·　[命令行用法](docs/CLI.md)　·　[复测样片](docs/BENCHMARK.md)
 
+**[剪点对拍](https://ttkk-tk.github.io/FrameQuarry/cues/)** 可以读取本地 WAV 和审片记录，把剪点与附近的敲击声配对。《Four Horizons》的三个剪点分别移动 +2、−2、+3 帧，预览后可把新清单带回主工作台。[看实测帧号与配对规则](docs/CUES.md)
+
 **[转场实验室](https://ttkk-tk.github.io/FrameQuarry/transitions/)** 里还有一部 28 秒的原创短片《信号月台》。它有 6 个硬切、一次叠化、一次经黑场过渡，还有故意放进去的一帧闪白。可以改检测阈值，看多报和漏检如何变化，也可以打开自己的影片。[逐帧标注与测量结果](docs/TRANSITIONS.md)
 
 ![FrameQuarry 实际运行画面：播放器、画面变化波形和四张分镜](docs/workbench.jpg)
