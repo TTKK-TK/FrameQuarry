@@ -1,0 +1,49 @@
+{
+  "title": "Signal Platform",
+  "fps": 24,
+  "frames": 672,
+  "width": 480,
+  "height": 270,
+  "duration": 28.0,
+  "cuts": [
+    4.0,
+    7.125,
+    14.125,
+    22.0,
+    22.5,
+    25.375
+  ],
+  "hardFrames": [
+    96,
+    171,
+    339,
+    528,
+    540,
+    609
+  ],
+  "gradual": [
+    {
+      "kind": "dissolve",
+      "start": 9,
+      "end": 10.5
+    },
+    {
+      "kind": "dip",
+      "start": 18,
+      "end": 20,
+      "black": 19
+    }
+  ],
+  "nuisance": [
+    {
+      "kind": "flash",
+      "start": 5.25,
+      "end": 5.291666666666667
+    },
+    {
+      "kind": "camera-sweep",
+      "start": 15.5,
+      "end": 17.5
+    }
+  ]
+}
