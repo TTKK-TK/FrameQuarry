@@ -38,6 +38,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Exercise video editing, all downloads and offline playback
         run: node tools/browser-smoke.mjs
+      - name: Exercise audio cue alignment, native playback and offline exports
+        run: node tools/cues-browser.mjs
       - name: Exercise interactive cut-list comparison
         run: |
           node tools/serve.mjs &
