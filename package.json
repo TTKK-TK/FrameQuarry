@@ -1,0 +1,12 @@
+{
+  "name": "framequarry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "An offline-first shot detection and storyboard workbench for the browser.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test"
+  }
+}
