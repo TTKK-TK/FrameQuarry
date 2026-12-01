@@ -2,4 +2,5 @@
 *.webm binary
 *.jpg binary
 *.png binary
+*.fqs binary
 *.woff2 binary

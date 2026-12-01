@@ -157,13 +157,19 @@ async function sample(file, duration, sampleRate, binary) {
   }
 }
 
+/** Decode the sampled signatures once for both hard cuts and gradual transitions. */
+export async function readVideoSamples(file, sampleRate, env = process.env) {
+  if (!Number.isFinite(sampleRate) || sampleRate < 0.01 || sampleRate > 60) throw RangeError('Sample rate must be 0.01–60 Hz.');
+  if (!(await stat(file)).isFile()) throw new Error('Input must be a regular local video file.');
+  const duration = await probe(file, env.FFPROBE_BIN || 'ffprobe');
+  return { duration, samples:await sample(file, duration, sampleRate, env.FFMPEG_BIN || 'ffmpeg') };
+}
+
 export async function analyze(argv, env = process.env) {
   const options = parse(argv);
   if (options.help) return usage;
   const { file, threshold, minShot, sampleRate, fps, format } = options;
-  if (!(await stat(file)).isFile()) throw new Error('Input must be a regular local video file.');
-  const duration = await probe(file, env.FFPROBE_BIN || 'ffprobe');
-  const samples = await sample(file, duration, sampleRate, env.FFMPEG_BIN || 'ffmpeg');
+  const {duration,samples}=await readVideoSamples(file,sampleRate,env);
   const cuts = detectCuts(samples, { duration, threshold, minShot });
   const shots = buildShots(cuts, duration);
   const source = basename(file);
