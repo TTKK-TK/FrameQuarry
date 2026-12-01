@@ -3,7 +3,6 @@ importScripts('./offline-manifest.js');
 const base = self.registration.scope;
 const prefix = 'framequarry/' + new URL(base).pathname + '/';
 const cacheName = prefix + self.OFFLINE_MANIFEST.version;
-const indexURL = new URL('index.html', base).href;
 const demoURL = new URL('assets/demo.webm', base).href;
 const items = new Set(self.OFFLINE_MANIFEST.files.map((name) => new URL(name, base).href));
 
@@ -54,7 +53,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   url.hash = '';
   url.search = '';
-  const file = url.href === base ? indexURL : url.href;
+  const file = url.pathname.endsWith('/') ? new URL('index.html', url).href : url.href;
   if (!items.has(file)) return;
   event.respondWith(
     (async () => {

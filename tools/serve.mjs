@@ -33,7 +33,7 @@ const server = createServer(async (req, res) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
   catch { return fail(res, 400, 'Invalid path'); }
-  const requested = pathname === '/' ? 'index.html' : pathname.slice(1);
+  const requested = pathname.slice(1) + (pathname.endsWith('/') ? 'index.html' : '');
   if (requested.split(/[\\/]/).some(part => part.startsWith('.')) || requested.includes('\0')) return fail(res, 404, 'Not found');
   try {
     const file = await realpath(resolve(root, requested));
