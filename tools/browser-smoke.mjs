@@ -132,6 +132,29 @@ async function checkContactSheet(page, bytes) {
   assert.ok(photo.width > 600 && photo.height > 400 && photo.fraction > 0.1, JSON.stringify(photo));
 }
 
+async function checkRefinement(page) {
+  const movingLabel = page.locator('#cards input').nth(3);
+  await movingLabel.fill('Tidal rise');
+  await movingLabel.press('Enter');
+  const snapshot = async () => JSON.parse(await exportFile(page, 'review')).shots;
+  const coarse = await snapshot();
+  await page.locator('#refine').click();
+  await page.waitForFunction(() => document.querySelector('#boardMessage').textContent.includes('已细化'));
+  const precise = await snapshot();
+  assert.equal(precise.length, coarse.length);
+  assert.equal(precise[1].start, coarse[1].start, 'Manual split is stable');
+  assert.deepEqual(precise.map(s => s.label), coarse.map(s => s.label));
+  assert.equal(precise[3].label, 'Tidal rise');
+  for (const [i, known] of truth.cuts.entries()) {
+    assert.ok(Math.abs(precise[i + 2].start - known) <= 1 / truth.fps, 'Refined fixture cut near ' + known);
+  }
+  assert.ok(precise[3].start < coarse[3].start);
+  await page.locator('#undo').click();
+  assert.deepEqual(await snapshot(), coarse);
+  await page.locator('#redo').click();
+  assert.deepEqual(await snapshot(), precise);
+}
+
 async function checkExports(page) {
   const csv = (await exportFile(page, 'csv')).toString('utf8');
   assert.ok(csv.includes('"Alpine ""ember"", 山脊"'));
@@ -292,6 +315,7 @@ try {
   await page.goto(url);
   await checkDemo(page); console.log('PASS demo boundaries and rendered thumbnails');
   await checkEdits(page); console.log('PASS split, merge, rename, undo, redo and re-detection');
+  await checkRefinement(page); console.log('PASS refined boundaries, manual cut, labels, undo and redo');
   const saved = await checkExports(page); console.log('PASS six downloads and review restoration');
   await checkSourceSwitching(page, saved); console.log('PASS unsupported file, repeated replacement and source validation');
   await checkMobile(browser, url); console.log('PASS phone layouts and keyboard controls');

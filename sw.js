@@ -5,21 +5,25 @@ const prefix = 'framequarry/' + new URL(base).pathname + '/';
 const cacheName = prefix + self.OFFLINE_MANIFEST.version;
 const indexURL = new URL('index.html', base).href;
 const demoURL = new URL('assets/demo.webm', base).href;
-const items = new Set(self.OFFLINE_MANIFEST.files.map(name => new URL(name, base).href));
+const items = new Set(self.OFFLINE_MANIFEST.files.map((name) => new URL(name, base).href));
 
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll([...items].map(url => new Request(url, { cache: 'reload' })))
-  ));
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(cacheName)
+      .then((cache) => cache.addAll([...items].map((url) => new Request(url, { cache: 'reload' }))))
+  );
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    for (const key of await caches.keys()) {
-      if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
-    }
-    await self.clients.claim();
-  })());
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      for (const key of await caches.keys()) {
+        if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
+      }
+      await self.clients.claim();
+    })()
+  );
 });
 
 async function rangeResponse(response, range) {
@@ -36,25 +40,29 @@ async function rangeResponse(response, range) {
   return new Response(bytes.slice(start, end + 1), {
     status: 206,
     headers: {
-      'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': end - start + 1,
       'Content-Type': response.headers.get('Content-Type') || 'video/webm',
       'Content-Range': 'bytes ' + start + '-' + end + '/' + bytes.size,
     },
   });
 }
 
-self.addEventListener('fetch', event => {
+self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  url.hash = ''; url.search = '';
+  url.hash = '';
+  url.search = '';
   const file = url.href === base ? indexURL : url.href;
   if (!items.has(file)) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(cacheName);
-    const stored = await cache.match(file);
-    if (!stored) return fetch(request);
-    const range = request.headers.get('Range');
-    return range && file === demoURL ? rangeResponse(stored, range) : stored;
-  })());
+  event.respondWith(
+    (async () => {
+      const cache = await caches.open(cacheName);
+      const stored = await cache.match(file);
+      if (!stored) return fetch(request);
+      const range = request.headers.get('Range');
+      return range && file === demoURL ? rangeResponse(stored, range) : stored;
+    })()
+  );
 });

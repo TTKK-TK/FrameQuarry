@@ -2,6 +2,7 @@ import { detectCuts } from './lib/analysis.mjs';
 import { analyzeVideo } from './lib/video.mjs';
 import { Review } from './lib/review.mjs';
 import { enableOffline } from './lib/offline.mjs';
+import { refineCutTimes } from './lib/refine.mjs';
 import { formatTime, toCSV, toSRT, toEDL, toOTIO } from './lib/exports.mjs';
 import { countSheetPages, makeContactSheet } from './lib/contact-sheet.mjs';
 
@@ -18,6 +19,7 @@ const model = {
   shots: [],
   selected: -1,
   generation: 0,
+  refining: null,
   dragDepth: 0,
   pendingDraw: 0,
 };
@@ -177,6 +179,7 @@ function renderBoard() {
   el('sampleTime').textContent = analysis ? seconds(analysis.interval) : '—';
   for (const id of ['split', 'redetect', 'exportOpen', 'importReview']) el(id).disabled = !review;
   el('merge').disabled = true;
+  el('refine').disabled = !review || shots.length < 2 || model.refining === model.generation;
   el('undo').disabled = !review?.canUndo;
   el('redo').disabled = !review?.canRedo;
   scrub.disabled = !analysis;
@@ -242,6 +245,43 @@ function loadDemo() {
     demo: true,
   });
 }
+
+el('refine').onclick = async () => {
+  const { review, analysis, generation, source, controller } = model;
+  if (!review || !analysis || model.refining === generation) return;
+  const cuts = review.shots.slice(1).map((shot) => shot.start);
+  model.refining = generation;
+  el('refine').disabled = true;
+  try {
+    const refined = await refineCutTimes(source.url, {
+      samples: analysis.samples,
+      duration: analysis.duration,
+      cuts,
+      signal: controller.signal,
+      onProgress: (part) => {
+        if (generation === model.generation) boardStatus('精调切点 ' + Math.round(part * 100) + '%');
+      },
+    });
+    if (model.review !== review || generation !== model.generation) return;
+    const current = review.shots.slice(1);
+    if (current.length !== cuts.length || current.some((shot, i) => shot.start !== cuts[i])) {
+      boardStatus('切点已被手动修改。可以重新运行精调。');
+      return;
+    }
+    const changed = refined.filter((time, i) => Math.abs(time - cuts[i]) > 0.000001).length;
+    if (changed && review.retime(refined)) {
+      renderBoard();
+      boardStatus('已细化 ' + changed + ' 个切点，可撤销。');
+    } else boardStatus('没有需要移动的切点。');
+  } catch (error) {
+    if (generation === model.generation && error.name !== 'AbortError')
+      boardStatus('精调失败：' + error.message);
+  } finally {
+    if (model.refining === generation) model.refining = null;
+    el('refine').disabled =
+      !model.review || model.shots.length < 2 || model.refining === model.generation;
+  }
+};
 
 function edit(action, success, failure) {
   if (!model.review) return;

@@ -74,7 +74,10 @@
               <option value="2">2 秒</option>
             </select>
           </div>
-          <button id="redetect" class="solid" disabled>应用检测设置</button>
+          <div class="detect-actions">
+            <button id="redetect" class="solid" disabled>应用检测设置</button>
+            <button id="refine" disabled title="在每个候选切点前后加密取样">精调切点</button>
+          </div>
           <div class="inline-metrics">
             <div><b id="shotCount">—</b><span>镜头</span></div>
             <div><b id="totalTime">—</b><span>片长 / 秒</span></div>

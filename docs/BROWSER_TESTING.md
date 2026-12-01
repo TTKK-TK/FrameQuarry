@@ -10,6 +10,8 @@ node tools/browser-smoke.mjs
 
 The script opens the bundled 13-second video, compares the four detected shots against the source edit timings, and checks that each picture has decoded. It clicks through manual split and merge, renaming, undo and redo, and changes detection sensitivity.
 
+For cut refinement, it labels a detected shot, runs the higher-resolution pass, and checks that the example boundaries are within one source frame of their known times. A separate manual split and all shot labels must survive the pass. Undo and redo must each restore the corresponding complete shot list.
+
 It downloads all six export formats through the workbench. Checks include the CSV quoting, subtitle spans, EDL event count, OTIO frame totals at 25 fps, and a decoded contact-sheet PNG with colored image data. It restores a saved review and checks that damaged JSON or a different source name leaves the current edit intact.
 
 The upload checks use fixture bytes as local files, including an invalid video and rapidly replaced sources. The mobile checks exercise 320-pixel portrait, short landscape, and 390-pixel portrait viewports, plus dialog and timeline keyboard controls. These are emulated browser layouts.

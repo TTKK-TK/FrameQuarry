@@ -2,6 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Review } from '../lib/review.mjs';
 
+test('retiming preserves names and the complete operation can be undone', () => {
+  const review = new Review(12, [3, 6.6]);
+  review.rename(2, '第三个镜头');
+  assert.equal(review.retime([3, 6.5]), true);
+  assert.deepEqual(review.shots[2], {start:6.5,end:12,label:'第三个镜头'});
+  assert.equal(review.retime([3, 3]), false);
+  assert.equal(review.retime([3]), false);
+  assert.equal(review.retime([3, Infinity]), false);
+  review.undo();
+  assert.equal(review.shots[2].start, 6.6);
+  assert.equal(review.shots[2].label, '第三个镜头');
+});
+
 const source = { sourceName: 'horizons.webm', duration: 8 };
 
 test('construction creates a covered partition and never mutates supplied cuts', () => {

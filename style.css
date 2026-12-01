@@ -10,6 +10,20 @@
   --mono: 'IBM Plex Mono', Consolas, monospace;
   --sans: 'Inter', 'Segoe UI', 'Microsoft YaHei', sans-serif;
 }
+.detect-actions {
+  display: flex;
+  gap: 6px;
+}
+.detect-actions button {
+  flex: 1;
+  font-size: 13px;
+  padding: 8px 4px;
+}
+@media (max-width: 640px) {
+  .detect-actions {
+    grid-column: 1/-1;
+  }
+}
 * {
   box-sizing: border-box;
 }
